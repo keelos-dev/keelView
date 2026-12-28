@@ -16,7 +16,7 @@ It has two layers:
 
 The slideshow's order is made ahead of time, over all photos below the folder (random, or by name). That is why
 swiping back shows the same photos again, and why every photo is shown once before any is shown twice. keelView
-looks for new photos when it starts and every few hours; new ones are mixed into what is still to come.
+looks for new photos when it starts and every few minutes; new ones are mixed into what is still to come.
 
 The screen stays on while keelView is in front. At night (23:00 to 7:00, or the hours set in Settings) it shows no photos: the
 screen goes black and as dim as it can, and a tap brings keelView back.

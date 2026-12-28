@@ -111,7 +111,7 @@ struct FolderView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { BrowseToolbar() }
         .refreshable { await library.load(dir, force: true) }
-        .task(id: library.connection) { await library.load(dir) }
+        .task(id: library.connection) { await library.load(dir, force: true) }
     }
 }
 

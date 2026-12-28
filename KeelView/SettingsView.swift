@@ -126,7 +126,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Library")
                 } footer: {
-                    Text("keelView looks for new photos when it starts and every few hours.")
+                    Text("keelView looks for new photos when it starts and every few minutes.")
                 }
 
                 Section {

@@ -79,7 +79,12 @@ final class AppModel {
     private func tick() {
         guard active else { return }
         // New photos on the share show up without anyone asking.
-        if Date().timeIntervalSince(lastRescan) > 3 * 3600 {
+        // Every two minutes for an album of a few hundred photos, less often for a very big one.
+        var every: TimeInterval = library.all.count <= 2000 ? 120 : 900
+        #if DEBUG
+        if let v = ProcessInfo.processInfo.environment["KV_RESCAN"].flatMap(Double.init) { every = v }
+        #endif
+        if Date().timeIntervalSince(lastRescan) > every {
             lastRescan = Date()
             library.rescan()
         }

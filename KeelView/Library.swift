@@ -118,6 +118,9 @@ final class Library {
             guard conn == connection, !Task.isCancelled else { return }
             found.sort { $0.path.localizedStandardCompare($1.path) == .orderedAscending }
             if found != all {
+                // What the browser has open follows too.
+                let open = Array(listings.keys)
+                Task { for dir in open { await load(dir, force: true) } }
                 all = found
                 playlist.update(library: found, shuffle: shuffle)
                 if let data = try? JSONEncoder().encode(found) {

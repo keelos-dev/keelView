@@ -1053,18 +1053,18 @@
         }
       }
     },
-    "keelView looks for new photos when it starts and every few hours.": {
+    "keelView looks for new photos when it starts and every few minutes.": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "keelView は起動時と数時間ごとに新しい写真を探します。"
+            "value": "keelView は起動時と数分おきに新しい写真を探します。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "keelView 启动时和每隔几小时会找一遍新照片。"
+            "value": "keelView 启动时和之后每隔几分钟会找一次新照片。"
           }
         }
       }
