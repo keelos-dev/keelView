@@ -7,6 +7,7 @@ enum KeelFailure: LocalizedError, Equatable {
     case refused
     case waiting
     case busy
+    case noAnswer(String)
     case server(Int, String)
     case badAnswer
 
@@ -16,6 +17,8 @@ enum KeelFailure: LocalizedError, Equatable {
         case .refused: String(localized: "The NAS did not accept this device. Scan the code again to ask once more.")
         case .waiting: String(localized: "This device has not been accepted on the NAS yet.")
         case .busy: String(localized: "Too many devices are waiting to be accepted on the NAS. Try again in a few minutes.")
+        case .noAnswer(let host):
+            String(localized: "The NAS does not answer at \(host). If its address has changed, scan the code on its page again.")
         case .server(let status, let message): message.isEmpty ? "HTTP \(status)" : message
         case .badAnswer: String(localized: "The NAS gave an answer keelView does not understand.")
         }
@@ -109,7 +112,12 @@ final class KeelSource: PhotoSource {
         guard let url = parts.url else { throw SMBFailure.badAddress }
         var request = URLRequest(url: url)
         request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
-        let (data, response) = try await session.data(for: request)
+        let data: Data, response: URLResponse
+        do {
+            (data, response) = try await session.data(for: request)
+        } catch let error as URLError where [.cannotConnectToHost, .timedOut, .cannotFindHost, .networkConnectionLost].contains(error.code) {
+            throw KeelFailure.noAnswer(url.host() ?? base)
+        }
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         if status == 200 || maybe.contains(status) { return (data, status) }
         throw Self.failure(status, data)

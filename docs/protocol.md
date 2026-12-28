@@ -98,7 +98,22 @@ Anything but `200` carries `{"error": "<word>", "message": "<optional text for p
 | 403 | `waiting` | The device has asked but was not accepted yet (anything but `/view/v1/pair`). |
 | 429 | `busy` | Pairing only: too many devices are waiting to be accepted. |
 
-## 5. What the NAS's page needs
+## 5. keelNAS's service
+
+What keelNAS (from release 4561f46, December 2026) does within the above; the full account is in its own
+documentation. keelView was run against it: pairing, browsing and the slideshow.
+
+- Off until someone turns it on on the NAS's page ("keelView" tab); port 8444; a self-signed certificate that
+  stays the same across upgrades.
+- The code names the NAS by its IP address. If the address changes, paired devices no longer find it and have
+  to scan again, so give the NAS a fixed address.
+- Waiting devices: five at most, two from one address, forgotten after five minutes.
+- `thumb`: JPEG, PNG, GIF, WebP, TIFF and BMP in four sizes (400, 1280, 2048, 3000; a request gets the next one
+  up); `415 unsupported` for HEIC/HEIF and for very large pictures; `400` without `size`.
+- `file` gives photo files only and honours `Range`; `all` up to 300,000 photos.
+- Further error words: `400 bad_request`, `415 unsupported`.
+
+## 6. What the NAS's page needs
 
 - The keelView code, always the same.
 - Devices waiting to be accepted (name, number, when they asked), each with "accept" (and the folder to give it)

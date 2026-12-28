@@ -663,6 +663,22 @@
         }
       }
     },
+    "The NAS does not answer at %@. If its address has changed, scan the code on its page again.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NAS（%@）から応答がありません。アドレスが変わった場合は、NAS のページのコードをもう一度読み取ってください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NAS（%@）没有应答。如果它的地址变了，请重新扫 NAS 页面上的码。"
+          }
+        }
+      }
+    },
     "The NAS gave an answer keelView does not understand.": {
       "localizations": {
         "ja": {
