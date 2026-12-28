@@ -11,6 +11,9 @@ final class Playlist {
     @ObservationIgnored private var library: [Photo] = []
     @ObservationIgnored private var shuffle = true
 
+    /// How many photos the order is made from.
+    var count: Int { library.count }
+
     var current: Photo? { items.indices.contains(index) ? items[index] : nil }
 
     /// A new library or a new order. What was already shown stays where it is; what comes after is made again.

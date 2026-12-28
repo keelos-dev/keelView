@@ -106,6 +106,10 @@ final class Library {
                     found.append(contentsOf: listing.photos)
                     queue.append(contentsOf: listing.dirs)
                     scan = .running(found: found.count)
+                    // A first walk of a big folder takes minutes: the slideshow may start with what is there so far.
+                    if all.isEmpty, found.count >= max(20, 2 * playlist.count) {
+                        playlist.update(library: found, shuffle: shuffle)
+                    }
                 }
             } catch {
                 if conn == connection, !Task.isCancelled { scan = .failed(error.localizedDescription) }
