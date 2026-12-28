@@ -20,19 +20,79 @@ struct Listing: Sendable {
 
 /// Where the photos are. Equal values mean the same place with the same account.
 struct Connection: Equatable, Sendable {
+    enum Kind: String, Sendable {
+        /// A keelNAS paired by its code: its photo service over HTTPS (docs/protocol.md).
+        case keel
+        /// Any NAS: a shared folder over SMB, typed in by hand.
+        case smb
+    }
+
+    var kind = Kind.smb
+
+    // SMB
     var host = ""
     var share = ""
     var folder = ""
     var user = ""
     var password = ""
 
-    var isComplete: Bool { !host.isEmpty && !share.isEmpty }
+    // keelNAS
+    /// "https://address[:port]"
+    var url = ""
+    /// SHA-256 of the server certificate's public key, lowercase hex: the only certificate accepted.
+    var spki = ""
+    /// This device's token, given at pairing.
+    var token = ""
+    /// This device's id on the NAS.
+    var device = ""
+    /// What the NAS calls the paired folder.
+    var name = ""
 
-    /// The folder as a path inside the share ("" is the share's root).
-    var root: String { folder.trimmingCharacters(in: CharacterSet(charactersIn: "/\\ ")) }
+    var isComplete: Bool {
+        switch kind {
+        case .keel: !url.isEmpty && !token.isEmpty
+        case .smb: !host.isEmpty && !share.isEmpty
+        }
+    }
 
-    /// Names what is cached for this place (the password is not part of it).
-    var cacheName: String { "\(user)@\(host)/\(share)/\(root)" }
+    /// The top folder as a path the source understands ("" is the share's root, or the paired folder).
+    var root: String {
+        kind == .smb ? folder.trimmingCharacters(in: CharacterSet(charactersIn: "/\\ ")) : ""
+    }
+
+    /// Names what is cached for this place (no password or token in it).
+    var cacheName: String {
+        switch kind {
+        case .keel: "keel:\(spki):\(device)"
+        case .smb: "\(user)@\(host)/\(share)/\(root)"
+        }
+    }
+}
+
+/// Something photos are read from.
+protocol PhotoSource: Sendable {
+    /// The sub-directories and photos of `dir`, sorted by name.
+    func list(_ dir: String) async throws -> Listing
+    /// Every photo below the top folder, when the source can say so in one answer; nil: walk the folders.
+    func all() async throws -> [Photo]?
+    /// The whole file.
+    func read(_ path: String) async throws -> Data
+    /// The photo made smaller by the source, at most about `pixels` on its long side; nil: read the whole file.
+    func sized(_ path: String, pixels: Int) async throws -> Data?
+    func close() async
+}
+
+extension Connection {
+    /// One source for looking around and viewing, one for walking the whole folder, some for thumbnails.
+    func makeSources() -> (front: any PhotoSource, scanner: any PhotoSource, thumbs: [any PhotoSource]) {
+        switch kind {
+        case .keel:
+            let one = KeelSource(self)  // HTTP: one client serves everything at once
+            return (one, one, [one])
+        case .smb:
+            return (SMBSession(self), SMBSession(self), [SMBSession(self), SMBSession(self)])
+        }
+    }
 }
 
 enum PhotoFiles {

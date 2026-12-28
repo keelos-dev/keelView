@@ -1,6 +1,6 @@
 import XCTest
 
-/// Needs tools/testserver.sh running: an SMB server on 127.0.0.1:4450 with numbered test photos.
+/// Run by tools/test.sh, which starts the test servers (tools/testserver.sh) and passes the pairing code.
 @MainActor
 final class FlowTests: XCTestCase {
     private var app: XCUIApplication!
@@ -39,10 +39,23 @@ final class FlowTests: XCTestCase {
         return name
     }
 
-    func testBrowseThenSlideshowKeepsHistoryAndBrowser() {
+    /// Over SMB, typed in.
+    func testFlowOverSMB() {
+        flow()
+    }
+
+    /// With the keelNAS photo service, set up by nothing but the pairing code (whose first address does not answer).
+    func testFlowPairedWithCode() throws {
+        let code = try XCTUnwrap(ProcessInfo.processInfo.environment["KV_PAIRCODE"], "run tools/test.sh")
+        app.launchEnvironment = ["KV_PAIRCODE": code, "KV_SLIDE": "3", "KV_IDLE": "8"]
+        flow()
+    }
+
+    private func flow() {
         app.launch()
 
         // Browse: folder 2026 › 01, open the first photo, page to the second, close.
+        XCTAssertTrue(app.staticTexts["2026"].firstMatch.waitForExistence(timeout: 30))
         app.staticTexts["2026"].firstMatch.tap()
         app.staticTexts["01"].firstMatch.tap()
         let thumbs = app.descendants(matching: .any).matching(identifier: "thumb")

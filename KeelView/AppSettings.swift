@@ -28,7 +28,13 @@ final class AppSettings {
         c.share = d.string(forKey: "share") ?? ""
         c.folder = d.string(forKey: "folder") ?? ""
         c.user = d.string(forKey: "user") ?? ""
-        c.password = Keychain.read() ?? ""
+        c.password = Keychain.read("smb") ?? ""
+        c.kind = Connection.Kind(rawValue: d.string(forKey: "kind") ?? "") ?? .smb
+        c.url = d.string(forKey: "url") ?? ""
+        c.spki = d.string(forKey: "spki") ?? ""
+        c.device = d.string(forKey: "device") ?? ""
+        c.name = d.string(forKey: "name") ?? ""
+        c.token = Keychain.read("token") ?? ""
         idleSeconds = d.integer(forKey: "idleSeconds")
         slideSeconds = max(2, d.integer(forKey: "slideSeconds"))
         shuffle = d.bool(forKey: "shuffle")
@@ -55,7 +61,13 @@ final class AppSettings {
         defaults.set(connection.share, forKey: "share")
         defaults.set(connection.folder, forKey: "folder")
         defaults.set(connection.user, forKey: "user")
-        Keychain.write(connection.password)
+        Keychain.write(connection.password, "smb")
+        defaults.set(connection.kind.rawValue, forKey: "kind")
+        defaults.set(connection.url, forKey: "url")
+        defaults.set(connection.spki, forKey: "spki")
+        defaults.set(connection.device, forKey: "device")
+        defaults.set(connection.name, forKey: "name")
+        Keychain.write(connection.token, "token")
     }
 
     static func label(seconds: Int) -> String {
@@ -68,27 +80,27 @@ final class AppSettings {
 }
 
 enum Keychain {
-    private static var query: [CFString: Any] {
+    private static func query(_ account: String) -> [CFString: Any] {
         [
             kSecClass: kSecClassGenericPassword,
             kSecAttrService: "dev.keelos.keelview",
-            kSecAttrAccount: "smb",
+            kSecAttrAccount: account,
         ]
     }
 
-    static func read() -> String? {
-        var q = query
+    static func read(_ account: String) -> String? {
+        var q = query(account)
         q[kSecReturnData] = true
         var out: CFTypeRef?
         guard SecItemCopyMatching(q as CFDictionary, &out) == errSecSuccess, let data = out as? Data else { return nil }
         return String(data: data, encoding: .utf8)
     }
 
-    static func write(_ password: String) {
-        SecItemDelete(query as CFDictionary)
-        guard !password.isEmpty else { return }
-        var q = query
-        q[kSecValueData] = Data(password.utf8)
+    static func write(_ secret: String, _ account: String) {
+        SecItemDelete(query(account) as CFDictionary)
+        guard !secret.isEmpty else { return }
+        var q = query(account)
+        q[kSecValueData] = Data(secret.utf8)
         q[kSecAttrAccessible] = kSecAttrAccessibleAfterFirstUnlock
         SecItemAdd(q as CFDictionary, nil)
     }

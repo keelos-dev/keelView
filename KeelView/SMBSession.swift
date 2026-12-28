@@ -13,13 +13,16 @@ enum SMBFailure: LocalizedError {
 }
 
 /// One SMB connection to the share. Requests run one after another; a dropped connection is made again once.
-actor SMBSession {
+actor SMBSession: PhotoSource {
     private let conn: Connection
     private var manager: SMB2Manager?
     private var tail: Task<Void, Never>?
 
-    init(_ conn: Connection) {
+    private let timeout: TimeInterval
+
+    init(_ conn: Connection, timeout: TimeInterval = 20) {
         self.conn = conn
+        self.timeout = timeout
     }
 
     /// The sub-directories and photos of `dir`, sorted by name.
@@ -62,6 +65,10 @@ actor SMBSession {
         }
     }
 
+    func all() async throws -> [Photo]? { nil }
+
+    func sized(_ path: String, pixels: Int) async throws -> Data? { nil }
+
     func close() async {
         let old = manager
         manager = nil
@@ -77,7 +84,7 @@ actor SMBSession {
         guard let url = parts?.url, let made = SMB2Manager(url: url, credential: credential) else {
             throw SMBFailure.badAddress
         }
-        made.timeout = 20
+        made.timeout = timeout
         try await made.connectShare(name: conn.share)
         manager = made
         return made

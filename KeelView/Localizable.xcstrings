@@ -1,18 +1,50 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "A shared folder of keelNAS or of any other NAS (SMB). keelView only reads.": {
+    "Allow keelView to use the camera in the Settings app, or type the address in by hand.": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "keelNAS やほかの NAS の共有フォルダ（SMB）。keelView は読むだけで、ファイルを変更しません。"
+            "value": "「設定」アプリで keelView にカメラの使用を許可するか、アドレスを手入力してください。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "keelNAS 或其他 NAS 的共享目录（SMB）。keelView 只读，不改任何文件。"
+            "value": "请在系统「设置」里允许 keelView 用相机，或者手动填地址。"
+          }
+        }
+      }
+    },
+    "Another NAS": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ほかの NAS"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "其他 NAS"
+          }
+        }
+      }
+    },
+    "Cancel": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キャンセル"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消"
           }
         }
       }
@@ -81,6 +113,22 @@
         }
       }
     },
+    "Connecting…": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接続中…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在连接…"
+          }
+        }
+      }
+    },
     "Could not open the folder": {
       "localizations": {
         "ja": {
@@ -141,6 +189,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "目录"
+          }
+        }
+      }
+    },
+    "For a NAS without a pairing code: a shared folder over SMB. keelView only reads.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ペアリングコードのない NAS：SMB の共有フォルダを入力します。keelView は読むだけです。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有配对码的 NAS：填一个 SMB 共享目录。keelView 只读，不改任何文件。"
+          }
+        }
+      }
+    },
+    "Forget this NAS": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この NAS の設定を消す"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不再用这台 NAS"
           }
         }
       }
@@ -273,6 +353,38 @@
         }
       }
     },
+    "On the keelNAS page, open the share and choose “Pair keelView”, then point the camera at the code.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "keelNAS のページで見せたいフォルダの「keelView をペアリング」を選び、カメラをコードに向けてください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 keelNAS 页面里对着要放的目录选「配对 keelView」，然后把相机对准二维码。"
+          }
+        }
+      }
+    },
+    "Paired with keelNAS": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "keelNAS とペアリング済み"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已和 keelNAS 配对"
+          }
+        }
+      }
+    },
     "Password": {
       "localizations": {
         "ja": {
@@ -337,6 +449,54 @@
         }
       }
     },
+    "Scan a code": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コードを読み取る"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "扫码"
+          }
+        }
+      }
+    },
+    "Scan a code from keelNAS": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "keelNAS のコードを読み取る"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "扫 keelNAS 的配对码"
+          }
+        }
+      }
+    },
+    "Scan the pairing code on the keelNAS page, or type in where your photos are.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "keelNAS のページのペアリングコードを読み取るか、写真の場所を入力してください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "扫一下 keelNAS 页面上的配对码，或者手动填照片在哪。"
+          }
+        }
+      }
+    },
     "Server": {
       "localizations": {
         "ja": {
@@ -349,22 +509,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "服务器"
-          }
-        }
-      }
-    },
-    "Set up": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "設定する"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "去设置"
           }
         }
       }
@@ -465,18 +609,114 @@
         }
       }
     },
-    "Tell keelView where your photos are: the NAS, the share and the folder.": {
+    "The NAS could not be reached. Is this device on the same network? (%@)": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "写真の場所（NAS、共有、フォルダ）を設定してください。"
+            "value": "NAS に接続できません。同じネットワークにいますか？（%@）"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "告诉 keelView 照片在哪：NAS、共享和目录。"
+            "value": "连不上 NAS。这台设备和它在同一个网络里吗？（%@）"
+          }
+        }
+      }
+    },
+    "The NAS gave an answer keelView does not understand.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NAS からの応答を keelView が理解できません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NAS 的回答 keelView 看不懂。"
+          }
+        }
+      }
+    },
+    "The camera cannot be used": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カメラを使えません"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用不了相机"
+          }
+        }
+      }
+    },
+    "The keelNAS page shows a pairing code for a share or a folder: scan it and everything below is filled in.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "keelNAS のページで共有またはフォルダのペアリングコードを表示できます。読み取るだけで設定が終わります。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "keelNAS 页面可以给一个共享或目录出配对码：扫一下就配好了，不用填任何东西。"
+          }
+        }
+      }
+    },
+    "The pairing code is incomplete. Make a new one on the NAS's page.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ペアリングコードが不完全です。NAS のページで作り直してください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "配对码不完整，请在 NAS 页面上重新出一个。"
+          }
+        }
+      }
+    },
+    "The pairing code is too old. Make a new one on the NAS's page.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ペアリングコードの期限が切れています。NAS のページで作り直してください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "配对码过期了，请在 NAS 页面上重新出一个。"
+          }
+        }
+      }
+    },
+    "The pairing code was already used or is too old. Make a new one on the NAS's page.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このペアリングコードは使用済みか期限切れです。NAS のページで作り直してください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这个配对码已经用过或过期了，请在 NAS 页面上重新出一个。"
           }
         }
       }
@@ -497,6 +737,76 @@
         }
       }
     },
+    "This code is for a newer keelView. Please update the app.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このコードには新しい keelView が必要です。アプリを更新してください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这个码需要新版的 keelView，请更新 App。"
+          }
+        }
+      }
+    },
+    "This device was removed on the NAS. Scan a new pairing code.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このデバイスは NAS で削除されました。新しいペアリングコードを読み取ってください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这台设备在 NAS 上被移除了，请重新扫配对码。"
+          }
+        }
+      }
+    },
+    "This is a pairing code for %@. Scan it with %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is a pairing code for %1$@. Scan it with %2$@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "これは %1$@ のペアリングコードです。%2$@ で読み取ってください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这是 %1$@ 的配对码，请用 %2$@ 扫。"
+          }
+        }
+      }
+    },
+    "This is not a keelView pairing code.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "keelView のペアリングコードではありません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这不是 keelView 的配对码。"
+          }
+        }
+      }
+    },
     "This photo could not be loaded.": {
       "localizations": {
         "ja": {
@@ -513,6 +823,22 @@
         }
       }
     },
+    "To stop this device from seeing the photos, remove it on the keelNAS page.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このデバイスに写真を見せないようにするには、keelNAS のページで削除してください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要让这台设备不能再看照片，请在 keelNAS 页面上把它移除。"
+          }
+        }
+      }
+    },
     "Try again": {
       "localizations": {
         "ja": {
@@ -525,6 +851,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "再试一次"
+          }
+        }
+      }
+    },
+    "Type it in": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手入力する"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手动填写"
           }
         }
       }
@@ -557,22 +899,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "版本"
-          }
-        }
-      }
-    },
-    "Where the photos are": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "写真の場所"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "照片在哪"
           }
         }
       }

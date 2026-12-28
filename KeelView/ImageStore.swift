@@ -7,8 +7,8 @@ actor ImageStore {
     static let thumbPixels = 400
 
     private let prefix: String
-    private let full: SMBSession
-    private let thumbs: [SMBSession]
+    private let full: any PhotoSource
+    private let thumbs: [any PhotoSource]
     private var turn = 0
     private let screenPixels: Int
     private let thumbDir: URL
@@ -16,7 +16,7 @@ actor ImageStore {
     private nonisolated(unsafe) let thumbCache = NSCache<NSString, UIImage>()
     private nonisolated(unsafe) let screenCache = NSCache<NSString, UIImage>()
 
-    init(conn: Connection, full: SMBSession, thumbs: [SMBSession], screenPixels: Int) {
+    init(conn: Connection, full: any PhotoSource, thumbs: [any PhotoSource], screenPixels: Int) {
         self.prefix = conn.cacheName
         self.full = full
         self.thumbs = thumbs
@@ -52,9 +52,7 @@ actor ImageStore {
             return image
         }
         turn += 1
-        let session = thumbs[turn % thumbs.count]
-        guard let data = try? await session.read(photo.path),
-              let image = Self.decode(data, maxPixel: Self.thumbPixels)
+        guard let image = await fetch(photo, from: thumbs[turn % thumbs.count], pixels: Self.thumbPixels)
         else { return nil }
         thumbCache.setObject(image, forKey: k as NSString)
         if let jpeg = image.jpegData(compressionQuality: 0.8) {
@@ -67,11 +65,19 @@ actor ImageStore {
     func screen(_ photo: Photo) async -> UIImage? {
         let k = key(photo)
         if let hit = screenCache.object(forKey: k as NSString) { return hit }
-        guard let data = try? await full.read(photo.path),
-              let image = Self.decode(data, maxPixel: screenPixels)
-        else { return nil }
+        guard let image = await fetch(photo, from: full, pixels: screenPixels) else { return nil }
         screenCache.setObject(image, forKey: k as NSString)
         return image
+    }
+
+    /// The source's own smaller version when it makes one, else the whole file made smaller here.
+    private func fetch(_ photo: Photo, from source: any PhotoSource, pixels: Int) async -> UIImage? {
+        if let small = (try? await source.sized(photo.path, pixels: pixels)) ?? nil,
+           let image = Self.decode(small, maxPixel: pixels) {
+            return image
+        }
+        guard !Task.isCancelled, let data = try? await source.read(photo.path) else { return nil }
+        return Self.decode(data, maxPixel: pixels)
     }
 
     private nonisolated func key(_ photo: Photo) -> String {

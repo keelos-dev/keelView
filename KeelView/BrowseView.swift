@@ -15,9 +15,15 @@ struct BrowseLayer: View {
                         ContentUnavailableView {
                             Label("No folder chosen", systemImage: "photo.on.rectangle.angled")
                         } description: {
-                            Text("Tell keelView where your photos are: the NAS, the share and the folder.")
+                            Text("Scan the pairing code on the keelNAS page, or type in where your photos are.")
                         } actions: {
-                            Button("Set up") { app.settingsOpen = true }.buttonStyle(.borderedProminent)
+                            Button {
+                                app.pairOpen = true
+                            } label: {
+                                Label("Scan a code from keelNAS", systemImage: "qrcode.viewfinder")
+                            }
+                            .buttonStyle(.borderedProminent)
+                            Button("Type it in") { app.settingsOpen = true }
                         }
                         .toolbar { BrowseToolbar() }
                     }
@@ -30,6 +36,7 @@ struct BrowseLayer: View {
         }
         .animation(.easeInOut(duration: 0.2), value: app.viewer != nil)
         .sheet(isPresented: $app.settingsOpen) { SettingsView() }
+        .sheet(isPresented: $app.pairOpen) { PairView { app.paired($0) } }
     }
 }
 

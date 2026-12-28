@@ -22,8 +22,8 @@ final class Library {
     let playlist = Playlist()
 
     @ObservationIgnored private(set) var images: ImageStore?
-    @ObservationIgnored private var front: SMBSession?
-    @ObservationIgnored private var scanner: SMBSession?
+    @ObservationIgnored private var front: (any PhotoSource)?
+    @ObservationIgnored private var scanner: (any PhotoSource)?
     @ObservationIgnored private var scanTask: Task<Void, Never>?
     @ObservationIgnored private var shuffle = true
 
@@ -49,13 +49,13 @@ final class Library {
         playlist.update(library: [], shuffle: shuffle)
         guard conn.isComplete else { return }
 
-        let front = SMBSession(conn)
-        self.front = front
-        scanner = SMBSession(conn)
+        let sources = conn.makeSources()
+        front = sources.front
+        scanner = sources.scanner
         let screen = UIScreen.main
         let pixels = Int(max(screen.bounds.width, screen.bounds.height) * screen.scale)
         images = ImageStore(
-            conn: conn, full: front, thumbs: [SMBSession(conn), SMBSession(conn)], screenPixels: min(pixels, 3000))
+            conn: conn, full: sources.front, thumbs: sources.thumbs, screenPixels: min(pixels, 3000))
 
         if let saved = try? Data(contentsOf: indexFile(conn)),
            let photos = try? JSONDecoder().decode([Photo].self, from: saved) {
@@ -90,6 +90,10 @@ final class Library {
             var found: [Photo] = []
             var queue = [conn.root]
             do {
+                if let everything = try await scanner.all() {
+                    found = everything
+                    queue = []
+                }
                 while !queue.isEmpty {
                     let dir = queue.removeFirst()
                     let listing: Listing

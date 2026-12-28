@@ -37,6 +37,10 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleLocalizations: [en, zh-Hans, ja]
         NSLocalNetworkUsageDescription: keelView reads photos from your NAS on the local network.
+        NSCameraUsageDescription: keelView uses the camera only to scan the pairing code shown on the NAS's page.
+        # The NAS is reached at a LAN address with its own certificate (pinned by the pairing code).
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]

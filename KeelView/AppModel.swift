@@ -18,6 +18,7 @@ final class AppModel {
     var browsePath: [String] = []
     var viewer: ViewerState?
     var settingsOpen = false
+    var pairOpen = false
     private(set) var slideshowOn = false
 
     @ObservationIgnored private var lastTouch = Date()
@@ -30,6 +31,16 @@ final class AppModel {
         library.configure(settings.connection, shuffle: settings.shuffle)
         #if DEBUG
         if ProcessInfo.processInfo.environment["KV_SCREEN"] == "settings" { settingsOpen = true }
+        // KV_PAIRCODE: the text of a pairing code, as if it had been scanned.
+        if let text = ProcessInfo.processInfo.environment["KV_PAIRCODE"] {
+            Task {
+                do {
+                    paired(try await Pairing.connect(try Pairing.parse(text)))
+                } catch {
+                    NSLog("KV_PAIRCODE: %@", error.localizedDescription)
+                }
+            }
+        }
         #endif
         loop = Task { [weak self] in
             while !Task.isCancelled {
@@ -50,6 +61,12 @@ final class AppModel {
         touched()
     }
 
+    /// A code was scanned and its place answered.
+    func paired(_ conn: Connection) {
+        settings.connection = conn
+        apply()
+    }
+
     func touched() {
         lastTouch = Date()
     }
@@ -68,7 +85,7 @@ final class AppModel {
             library.rescan()
         }
         let idle = settings.idleSeconds
-        guard idle > 0, !slideshowOn, !settingsOpen, !library.playlist.items.isEmpty,
+        guard idle > 0, !slideshowOn, !settingsOpen, !pairOpen, !library.playlist.items.isEmpty,
               Date().timeIntervalSince(lastTouch) >= Double(idle)
         else { return }
         startSlideshow()

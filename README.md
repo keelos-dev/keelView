@@ -2,8 +2,9 @@
 
 A photo frame for the iPad (and iPhone) that shows the photos of one folder on your NAS.
 
-keelView reads a shared folder over SMB: a share of [keelNAS](https://github.com/keelos-dev/keelNAS), or of any
-other NAS. It only reads; nothing on the NAS is changed, and nothing leaves your network.
+Set up by scanning a code: the page of [keelNAS](https://github.com/keelos-dev/keelNAS) shows a pairing code for
+a folder, keelView scans it, done. For any other NAS, type in a shared folder (SMB). keelView only reads; nothing
+on the NAS is changed, and nothing leaves your network.
 
 It has two layers:
 
@@ -21,7 +22,12 @@ The screen stays on while keelView is in front.
 
 ## Setting up
 
-Settings (the gear) asks for:
+**keelNAS**: on the keelNAS page choose "Pair keelView" for the folder to show, and scan the code with keelView
+(Settings, "Scan a code from keelNAS"). The code works once and for a few minutes; the iPad gets its own token for
+that one folder, which the keelNAS page can take away again. How the two talk is in
+[docs/protocol.md](docs/protocol.md).
+
+**Another NAS** (SMB), in Settings:
 
 | | |
 |---|---|
@@ -30,7 +36,7 @@ Settings (the gear) asks for:
 | Folder | a folder inside the share; empty for the whole share |
 | User, Password | an account that may read the share; empty user for guest access |
 
-The password is kept in the device's Keychain.
+The token or password is kept in the device's Keychain.
 
 ## Building
 
@@ -45,22 +51,23 @@ Set your own team and bundle identifier in `project.yml` to run on a device.
 
 ### Tests
 
-The UI test walks through browsing, the slideshow and swiping back, against an SMB server with numbered test
-photos on this Mac:
+The UI tests walk through browsing, the slideshow and swiping back, once paired by a code and once over SMB,
+against two servers with numbered test photos on this Mac (a stand-in for keelNAS's photo service, and an SMB
+server):
 
 ```sh
-tools/testserver.sh        # leave running: 127.0.0.1:4450, share "photos", user test / test123
-xcodebuild -project KeelView.xcodeproj -scheme KeelView \
-  -destination 'platform=iOS Simulator,name=iPad (A16)' test
+tools/test.sh "iPad (A16)"     # starts the servers, runs the tests in that simulator, stops the servers
 ```
 
-Debug builds take the same settings from the environment (`KV_HOST`, `KV_SHARE`, `KV_FOLDER`, `KV_USER`,
-`KV_PASS`, `KV_IDLE`, `KV_SLIDE`, `KV_SHUFFLE`), which is how the test starts the app without typing.
+`tools/testserver.sh` runs the servers alone. Debug builds take their settings from the environment
+(`KV_PAIRCODE`, or `KV_HOST`, `KV_SHARE`, `KV_FOLDER`, `KV_USER`, `KV_PASS`; also `KV_IDLE`, `KV_SLIDE`,
+`KV_SHUFFLE`), which is how the tests start the app without typing or a camera.
 
 ## How it is made
 
 | File | |
 |---|---|
+| `KeelSource.swift`, `Pairing.swift`, `PairView.swift` | keelNAS's photo service; the pairing code and its scanner |
 | `SMBSession.swift` | one SMB connection: list a folder, read a file |
 | `Library.swift` | the folder's listings for browsing; the list of all photos (saved between runs) |
 | `Playlist.swift` | the slideshow's order |
@@ -69,7 +76,7 @@ Debug builds take the same settings from the environment (`KV_HOST`, `KV_SHARE`,
 | `TouchSpy.swift` | notices every touch, to know when nobody has touched the screen for a while |
 | `PhotoPager.swift` | one photo at a time with swiping; used by both layers |
 
-Not there yet: videos and Live Photos (photos only), pinch to zoom, choosing the share and folder from a list.
+Not there yet: videos and Live Photos (photos only), pinch to zoom.
 
 ## License
 

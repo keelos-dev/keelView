@@ -5,6 +5,7 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var draft = Connection()
     @State private var test: TestState = .none
+    @State private var scanning = false
 
     private enum TestState: Equatable {
         case none, running
@@ -17,53 +18,76 @@ struct SettingsView: View {
         NavigationStack {
             Form {
                 Section {
-                    LabeledContent("Server") {
-                        TextField("nas.local or 192.168.1.10", text: $draft.host)
-                            .textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
-                    }
-                    LabeledContent("Share") {
-                        TextField("photos", text: $draft.share)
-                            .textInputAutocapitalization(.never).autocorrectionDisabled()
-                    }
-                    LabeledContent("Folder") {
-                        TextField("Whole share", text: $draft.folder)
-                            .textInputAutocapitalization(.never).autocorrectionDisabled()
-                    }
-                    LabeledContent("User") {
-                        TextField("Guest", text: $draft.user)
-                            .textInputAutocapitalization(.never).autocorrectionDisabled()
-                    }
-                    LabeledContent("Password") {
-                        SecureField("", text: $draft.password)
-                    }
                     Button {
-                        runTest()
+                        scanning = true
                     } label: {
-                        HStack {
-                            Text("Check the connection")
-                            Spacer()
-                            switch test {
-                            case .none: EmptyView()
-                            case .running: ProgressView()
-                            case .ok: Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
-                            case .failed: Image(systemName: "xmark.circle.fill").foregroundStyle(.red)
+                        Label("Scan a code from keelNAS", systemImage: "qrcode.viewfinder")
+                    }
+                } footer: {
+                    Text("The keelNAS page shows a pairing code for a share or a folder: scan it and everything below is filled in.")
+                }
+
+                if draft.kind == .keel {
+                    Section {
+                        LabeledContent("Folder", value: draft.name)
+                        LabeledContent("Server", value: draft.url.replacingOccurrences(of: "https://", with: ""))
+                        Button("Forget this NAS", role: .destructive) { draft = Connection() }
+                    } header: {
+                        Text("Paired with keelNAS")
+                    } footer: {
+                        Text("To stop this device from seeing the photos, remove it on the keelNAS page.")
+                    }
+                } else {
+                    Section {
+                        LabeledContent("Server") {
+                            TextField("nas.local or 192.168.1.10", text: $draft.host)
+                                .textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
+                        }
+                        LabeledContent("Share") {
+                            TextField("photos", text: $draft.share)
+                                .textInputAutocapitalization(.never).autocorrectionDisabled()
+                        }
+                        LabeledContent("Folder") {
+                            TextField("Whole share", text: $draft.folder)
+                                .textInputAutocapitalization(.never).autocorrectionDisabled()
+                        }
+                        LabeledContent("User") {
+                            TextField("Guest", text: $draft.user)
+                                .textInputAutocapitalization(.never).autocorrectionDisabled()
+                        }
+                        LabeledContent("Password") {
+                            SecureField("", text: $draft.password)
+                        }
+                        Button {
+                            runTest()
+                        } label: {
+                            HStack {
+                                Text("Check the connection")
+                                Spacer()
+                                switch test {
+                                case .none: EmptyView()
+                                case .running: ProgressView()
+                                case .ok: Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
+                                case .failed: Image(systemName: "xmark.circle.fill").foregroundStyle(.red)
+                                }
                             }
                         }
+                        .disabled(!draft.isComplete || test == .running)
+                    } header: {
+                        Text("Another NAS")
+                    } footer: {
+                        switch test {
+                        case .ok(let folders, let photos):
+                            Text("Connected. The folder holds \(folders) folders and \(photos) photos at its top.")
+                        case .failed(let message):
+                            Text(message).foregroundStyle(.red)
+                        default:
+                            Text("For a NAS without a pairing code: a shared folder over SMB. keelView only reads.")
+                        }
                     }
-                    .disabled(!draft.isComplete || test == .running)
-                } header: {
-                    Text("Where the photos are")
-                } footer: {
-                    switch test {
-                    case .ok(let folders, let photos):
-                        Text("Connected. The folder holds \(folders) folders and \(photos) photos at its top.")
-                    case .failed(let message):
-                        Text(message).foregroundStyle(.red)
-                    default:
-                        Text("A shared folder of keelNAS or of any other NAS (SMB). keelView only reads.")
-                    }
+                    .multilineTextAlignment(.trailing)
+
                 }
-                .multilineTextAlignment(.trailing)
 
                 Section("Slideshow") {
                     Picker("Start after", selection: $settings.idleSeconds) {
@@ -106,6 +130,12 @@ struct SettingsView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { dismiss() }
                 }
+            }
+        }
+        .sheet(isPresented: $scanning) {
+            PairView { conn in
+                draft = conn
+                test = .none
             }
         }
         .onAppear { draft = app.settings.connection }
