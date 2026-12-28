@@ -2,10 +2,11 @@
 
     testserver.py DIR CERT KEY [PORT]
 
-Serves the photos below DIR on https://127.0.0.1:PORT. The pairing code "testcode" always works
-(a real service takes a code once); every pairing gets its own token. Needs Pillow for /thumb.
+Serves the photos below DIR on https://127.0.0.1:PORT. A device that asks to pair is accepted by itself
+ACCEPT_AFTER seconds later (on a real NAS a person does that on its page), or never with ACCEPT_AFTER=never,
+or turned down with ACCEPT_AFTER=refuse. Needs Pillow for /thumb.
 """
-import io, json, os, secrets, ssl, sys
+import io, json, os, secrets, ssl, sys, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
@@ -13,7 +14,21 @@ from PIL import Image, ImageOps
 
 ROOT = os.path.realpath(sys.argv[1])
 PHOTO = {'.jpg', '.jpeg', '.heic', '.heif', '.png', '.gif', '.webp', '.tif', '.tiff', '.bmp'}
-tokens = {}  # token -> device id
+ACCEPT = os.environ.get('ACCEPT_AFTER', '3')
+tokens = {}  # token -> {'device', 'asked'}
+
+
+def state(token):
+    """'paired', 'waiting', or None for a token that is unknown or was turned down."""
+    entry = tokens.get(token)
+    if entry is None:
+        return None
+    if ACCEPT == 'never':
+        return 'waiting'
+    waited = time.time() - entry['asked']
+    if ACCEPT == 'refuse':
+        return 'waiting' if waited < 3 else None
+    return 'paired' if waited >= float(ACCEPT) else 'waiting'
 
 
 def inside(rel):
@@ -45,19 +60,26 @@ class Handler(BaseHTTPRequestHandler):
             return self.answer(400, {'error': 'bad_request'})
         if urlparse(self.path).path != '/view/v1/pair':
             return self.answer(404, {'error': 'not_found'})
-        if body.get('code') != 'testcode':
-            return self.answer(400, {'error': 'bad_code'})
+        if sum(1 for t in tokens if state(t) == 'waiting') >= 5:
+            return self.answer(429, {'error': 'busy'})
         token, device = secrets.token_urlsafe(32), 'vw-' + secrets.token_hex(8)
-        tokens[token] = device
-        self.answer(200, {'token': token, 'device': device, 'name': os.path.basename(ROOT)})
+        check = f'{secrets.randbelow(10000):04d}'
+        tokens[token] = {'device': device, 'asked': time.time()}
+        print(f'{body.get("name", "?")} asks to pair, number {check}', flush=True)
+        self.answer(200, {'token': token, 'device': device, 'check': check})
 
     def do_GET(self):
         url = urlparse(self.path)
         query = {k: v[0] for k, v in parse_qs(url.query).items()}
         auth = self.headers.get('Authorization', '')
-        if not auth.startswith('Bearer ') or auth[7:] not in tokens:
+        now = state(auth[7:]) if auth.startswith('Bearer ') else None
+        if now is None:
             return self.answer(401, {'error': 'removed'})
         what = url.path.removeprefix('/view/v1/')
+        if what == 'pair':
+            return self.answer(200, {'state': now, 'name': os.path.basename(ROOT)} if now == 'paired' else {'state': now})
+        if now != 'paired':
+            return self.answer(403, {'error': 'waiting'})
         full = inside(query.get('path', ''))
         if full is None:
             return self.answer(404, {'error': 'not_found'})

@@ -4,14 +4,18 @@ import os
 
 enum KeelFailure: LocalizedError, Equatable {
     case removed
-    case badCode
+    case refused
+    case waiting
+    case busy
     case server(Int, String)
     case badAnswer
 
     var errorDescription: String? {
         switch self {
-        case .removed: String(localized: "This device was removed on the NAS. Scan a new pairing code.")
-        case .badCode: String(localized: "The pairing code was already used or is too old. Make a new one on the NAS's page.")
+        case .removed: String(localized: "This device was removed on the NAS. Scan the code on its page to ask again.")
+        case .refused: String(localized: "The NAS did not accept this device. Scan the code again to ask once more.")
+        case .waiting: String(localized: "This device has not been accepted on the NAS yet.")
+        case .busy: String(localized: "Too many devices are waiting to be accepted on the NAS. Try again in a few minutes.")
         case .server(let status, let message): message.isEmpty ? "HTTP \(status)" : message
         case .badAnswer: String(localized: "The NAS gave an answer keelView does not understand.")
         }
@@ -118,32 +122,57 @@ final class KeelSource: PhotoSource {
         }
         let problem = try? JSONDecoder().decode(Problem.self, from: body)
         if status == 401 { return .removed }
-        if problem?.error == "bad_code" { return .badCode }
+        if problem?.error == "waiting" { return .waiting }
+        if status == 429 { return .busy }
         return .server(status, problem?.message ?? problem?.error ?? "")
     }
 
-    /// Trades a pairing code for this device's token.
-    static func pair(url: String, spki: String, code: String, deviceName: String) async throws -> (token: String, device: String, name: String) {
+    /// Asks the NAS to let this device in. The token that comes back is of no use until someone accepts
+    /// the device on the NAS's page; `check` is the number shown on both sides so they accept the right one.
+    static func ask(url: String, spki: String, deviceName: String) async throws -> (token: String, device: String, check: String) {
         struct Answer: Decodable {
             var token: String
             var device: String?
-            var name: String?
+            var check: String?
         }
-        let base = url.hasSuffix("/") ? String(url.dropLast()) : url
-        guard let target = URL(string: base + "/view/v1/pair") else { throw SMBFailure.badAddress }
-        var request = URLRequest(url: target, timeoutInterval: 8)
+        var request = URLRequest(url: try pairURL(url), timeoutInterval: 8)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.httpBody = try JSONEncoder().encode(["code": code, "name": deviceName])
+        request.httpBody = try JSONEncoder().encode(["name": deviceName])
+        let data = try await send(request, spki: spki)
+        guard let answer = try? JSONDecoder().decode(Answer.self, from: data), !answer.token.isEmpty else {
+            throw KeelFailure.badAnswer
+        }
+        return (answer.token, answer.device ?? "", answer.check ?? "")
+    }
+
+    /// Whether the device was accepted yet: nil while it waits, else the name of the folder it was given.
+    /// A device that was turned down (or waited too long) gets `KeelFailure.removed`.
+    static func accepted(url: String, spki: String, token: String) async throws -> String? {
+        struct Answer: Decodable {
+            var state: String
+            var name: String?
+        }
+        var request = URLRequest(url: try pairURL(url), timeoutInterval: 8)
+        request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
+        let data = try await send(request, spki: spki)
+        guard let answer = try? JSONDecoder().decode(Answer.self, from: data) else { throw KeelFailure.badAnswer }
+        return answer.state == "paired" ? (answer.name ?? "") : nil
+    }
+
+    private static func pairURL(_ url: String) throws -> URL {
+        let base = url.hasSuffix("/") ? String(url.dropLast()) : url
+        guard let target = URL(string: base + "/view/v1/pair") else { throw SMBFailure.badAddress }
+        return target
+    }
+
+    private static func send(_ request: URLRequest, spki: String) async throws -> Data {
         let session = makeSession(spki: spki)
         defer { session.finishTasksAndInvalidate() }
         let (data, response) = try await session.data(for: request)
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         guard status == 200 else { throw failure(status, data) }
-        guard let answer = try? JSONDecoder().decode(Answer.self, from: data), !answer.token.isEmpty else {
-            throw KeelFailure.badAnswer
-        }
-        return (answer.token, answer.device ?? "", answer.name ?? "")
+        return data
     }
 }
 

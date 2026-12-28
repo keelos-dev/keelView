@@ -44,15 +44,20 @@ final class FlowTests: XCTestCase {
         flow()
     }
 
-    /// With the keelNAS photo service, set up by nothing but the pairing code (whose first address does not answer).
+    /// With the keelNAS photo service, set up by nothing but the pairing code (whose first address does not
+    /// answer): the app asks, shows the number to compare while it waits, and goes on once the NAS accepts it.
     func testFlowPairedWithCode() throws {
         let code = try XCTUnwrap(ProcessInfo.processInfo.environment["KV_PAIRCODE"], "run tools/test.sh")
         app.launchEnvironment = ["KV_PAIRCODE": code, "KV_SLIDE": "3", "KV_IDLE": "8"]
+        app.launch()
+        let check = app.staticTexts["check"]
+        XCTAssertTrue(check.waitForExistence(timeout: 15))
+        XCTAssertEqual(check.label.count, 4)
         flow()
     }
 
     private func flow() {
-        app.launch()
+        if app.state != .runningForeground { app.launch() }
 
         // Browse: folder 2026 › 01, open the first photo, page to the second, close.
         XCTAssertTrue(app.staticTexts["2026"].firstMatch.waitForExistence(timeout: 30))

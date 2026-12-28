@@ -31,16 +31,8 @@ final class AppModel {
         library.configure(settings.connection, shuffle: settings.shuffle)
         #if DEBUG
         if ProcessInfo.processInfo.environment["KV_SCREEN"] == "settings" { settingsOpen = true }
-        // KV_PAIRCODE: the text of a pairing code, as if it had been scanned.
-        if let text = ProcessInfo.processInfo.environment["KV_PAIRCODE"] {
-            Task {
-                do {
-                    paired(try await Pairing.connect(try Pairing.parse(text)))
-                } catch {
-                    NSLog("KV_PAIRCODE: %@", error.localizedDescription)
-                }
-            }
-        }
+        // KV_PAIRCODE: the scanner comes up and takes this text as if it had been scanned (PairView).
+        if ProcessInfo.processInfo.environment["KV_PAIRCODE"] != nil { pairOpen = true }
         #endif
         loop = Task { [weak self] in
             while !Task.isCancelled {
@@ -61,7 +53,7 @@ final class AppModel {
         touched()
     }
 
-    /// A code was scanned and its place answered.
+    /// A code was scanned and the NAS accepted this device.
     func paired(_ conn: Connection) {
         settings.connection = conn
         apply()

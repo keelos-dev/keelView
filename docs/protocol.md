@@ -2,19 +2,20 @@
 
 keelView reads photos in two ways:
 
-- from **keelNAS's photo service**, described here: set up by scanning a pairing code, nothing to type;
+- from **keelNAS's photo service**, described here: set up by scanning a code and accepting the device on the
+  NAS's page, nothing to type;
 - from any NAS over **SMB**, typed in by hand (server, share, folder, user, password).
 
 The photo service is small, read-only, and reachable on the NAS's own LAN address over HTTPS. A stand-in that
-implements all of it in about 150 lines is [tools/testserver.py](../tools/testserver.py); the UI tests run against it.
+implements all of it in about 170 lines is [tools/testserver.py](../tools/testserver.py); the UI tests run against it.
 
 ## 1. The pairing code
 
-The NAS's page shows a QR code for one folder ("Pair keelView"). Its text is one line of JSON:
+The NAS's page shows one QR code for keelView. Its text is one line of JSON:
 
 ```json
 {"keelview-pair": 1, "name": "nas", "addresses": ["https://192.168.1.20:8443"],
- "spki": "5f0c…64 hex digits…", "code": "k3n8…", "until": "2026-12-28T03:10:00Z"}
+ "spki": "5f0c…64 hex digits…"}
 ```
 
 | Field | |
@@ -23,32 +24,45 @@ The NAS's page shows a QR code for one folder ("Pair keelView"). Its text is one
 | `name` | the NAS's name, for display. |
 | `addresses` | where the service is, `https://address[:port]`, tried in this order. The NAS's own LAN addresses; no path. |
 | `spki` | SHA-256 of the service certificate's SubjectPublicKeyInfo (DER), lowercase hex. keelView accepts this key and no other, whatever else the certificate says, so a self-signed certificate is fine. The same form keelMGR's pairing code uses. |
-| `code` | the one-time pairing code: valid a few minutes, usable once. |
-| `until` | when the code stops working, RFC 3339 UTC. Optional; keelView refuses a code that is past it without asking the NAS. |
 
-The folder is not in the code: the NAS remembers which folder the code was made for.
+Nothing in the code is secret, and it does not change: it only says where the NAS is and how to recognise it.
+It can stay on the page, be printed, or be photographed. Who gets in is decided in the next step, on the NAS.
 
 ## 2. Pairing
 
-`POST /view/v1/pair`, no authorization, `Content-Type: application/json`:
+**The device asks.** `POST /view/v1/pair`, no authorization, `Content-Type: application/json`:
 
 ```json
-{"code": "k3n8…", "name": "Living room iPad"}
+{"name": "Living room iPad"}
 ```
 
-`name` is the device's name, for the NAS's list of paired devices. The answer:
+`name` is the device's name, for the NAS's page. The answer:
 
 ```json
-{"token": "…", "device": "vw-1a2b3c4d5e6f7a8b", "name": "photos/album"}
+{"token": "…", "device": "vw-1a2b3c4d5e6f7a8b", "check": "4821"}
 ```
 
 | Field | |
 |---|---|
-| `token` | this device's secret from now on. keelView keeps it in the Keychain and sends it as `Authorization: Bearer <token>` with every other request. It stands for one device and one folder. |
-| `device` | the device's id on the NAS (what the NAS's page removes). |
-| `name` | what to call the paired folder on screen. |
+| `token` | this device's secret from now on. keelView keeps it in the Keychain and sends it as `Authorization: Bearer <token>` with every other request. Until the device is accepted it opens nothing. |
+| `device` | the device's id on the NAS (what the NAS's page accepts and removes). |
+| `check` | a short number that keelView shows on its screen and the NAS shows next to the waiting device, so the person accepts the device they are holding and not somebody else's. |
 
-A code that is unknown, used or too old: `400 {"error": "bad_code"}`.
+Anyone on the network can ask, so the service keeps few waiting devices (say five; more get `429 {"error": "busy"}`)
+and forgets one that nobody accepted after some minutes.
+
+**Someone accepts it on the NAS's page.** The page lists the waiting device with its name and number. Accepting
+it includes choosing the folder it may show; turning it down forgets it.
+
+**The device waits.** `GET /view/v1/pair` with the token, every two seconds:
+
+| Answer | |
+|---|---|
+| `200 {"state": "waiting"}` | nobody has decided yet. |
+| `200 {"state": "paired", "name": "photos/album"}` | accepted. `name` is what to call the folder on screen. From now on the requests of section 3 work. |
+| `401 {"error": "removed"}` | turned down, or waited too long. keelView says so; scanning again asks again. |
+
+A token stands for one device and one folder.
 
 ## 3. Reading
 
@@ -79,13 +93,16 @@ Anything but `200` carries `{"error": "<word>", "message": "<optional text for p
 
 | Status | `error` | |
 |---|---|---|
-| 401 | `removed` | The token is not (or no longer) known: the device was removed on the NAS's page. keelView says so and asks for a new code; it does not try again by itself. |
+| 401 | `removed` | The token is not (or no longer) known: the device was removed on the NAS's page. keelView says so; the code has to be scanned again. It does not ask again by itself. |
 | 404 | `not_found` | No such folder or file (or outside the paired folder). |
-| 400 | `bad_code` | Pairing only. |
+| 403 | `waiting` | The device has asked but was not accepted yet (anything but `/view/v1/pair`). |
+| 429 | `busy` | Pairing only: too many devices are waiting to be accepted. |
 
 ## 5. What the NAS's page needs
 
-- "Pair keelView" on a share or a folder: shows the code (and makes it useless after a few minutes or one use).
+- The keelView code, always the same.
+- Devices waiting to be accepted (name, number, when they asked), each with "accept" (and the folder to give it)
+  and "turn down".
 - The list of paired devices (name, folder, when paired, last seen) with "remove". Removing ends that device's
   access at once.
 

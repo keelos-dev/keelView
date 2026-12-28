@@ -1,15 +1,25 @@
 import SwiftUI
 import VisionKit
 
-/// Scans the code shown on the NAS's page and connects with what it says.
+/// Scans the code shown on the NAS's page, asks the NAS to let this device in, and waits until someone
+/// accepts it there.
 struct PairView: View {
     let onPaired: (Connection) -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var state: PairState = .scanning
+    @State private var work: Task<Void, Never>?
 
     private enum PairState: Equatable {
         case scanning, connecting
+        case waiting(name: String, check: String)
         case failed(String)
+    }
+
+    private var busy: Bool {
+        switch state {
+        case .connecting, .waiting: true
+        default: false
+        }
     }
 
     var body: some View {
@@ -17,7 +27,7 @@ struct PairView: View {
             ZStack(alignment: .bottom) {
                 if Scanner.isUsable {
                     Scanner { text in
-                        guard state != .connecting else { return }
+                        guard !busy else { return }
                         pair(text)
                     }
                     .ignoresSafeArea()
@@ -32,11 +42,23 @@ struct PairView: View {
                 Group {
                     switch state {
                     case .scanning:
-                        Text("On the keelNAS page, open the share and choose “Pair keelView”, then point the camera at the code.")
+                        Text("Point the camera at the keelView code on the keelNAS page.")
                     case .connecting:
                         HStack(spacing: 10) {
                             ProgressView()
                             Text("Connecting…")
+                        }
+                    case .waiting(let name, let check):
+                        VStack(spacing: 8) {
+                            Text("Now accept “\(UIDevice.current.name)” on the page of \(name), and choose the folder it may show.")
+                            if !check.isEmpty {
+                                Text("The page shows the same number:")
+                                Text(check)
+                                    .font(.system(size: 44, weight: .semibold, design: .rounded))
+                                    .monospacedDigit()
+                                    .accessibilityIdentifier("check")
+                            }
+                            ProgressView()
                         }
                     case .failed(let message):
                         Text(message).foregroundStyle(.red)
@@ -57,17 +79,27 @@ struct PairView: View {
                 }
             }
         }
+        .onDisappear { work?.cancel() }
+        #if DEBUG
+        .task {
+            // KV_PAIRCODE: the text of a pairing code, as if it had been scanned.
+            if let text = ProcessInfo.processInfo.environment["KV_PAIRCODE"], !busy { pair(text) }
+        }
+        #endif
     }
 
     private func pair(_ text: String) {
         do {
             let code = try Pairing.parse(text)
             state = .connecting
-            Task {
+            work = Task {
                 do {
-                    let conn = try await Pairing.connect(code)
+                    let pending = try await Pairing.ask(code)
+                    state = .waiting(name: code.name.isEmpty ? "keelNAS" : code.name, check: pending.check)
+                    let conn = try await Pairing.wait(pending)
                     onPaired(conn)
                     dismiss()
+                } catch is CancellationError {
                 } catch {
                     state = .failed(error.localizedDescription)
                 }

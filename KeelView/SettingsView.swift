@@ -24,7 +24,7 @@ struct SettingsView: View {
                         Label("Scan a code from keelNAS", systemImage: "qrcode.viewfinder")
                     }
                 } footer: {
-                    Text("The keelNAS page shows a pairing code for a share or a folder: scan it and everything below is filled in.")
+                    Text("The keelNAS page shows a keelView code: scan it, accept this device on that page, and everything below is filled in.")
                 }
 
                 if draft.kind == .keel {

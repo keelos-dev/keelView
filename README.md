@@ -2,8 +2,8 @@
 
 A photo frame for the iPad (and iPhone) that shows the photos of one folder on your NAS.
 
-Set up by scanning a code: the page of [keelNAS](https://github.com/keelos-dev/keelNAS) shows a pairing code for
-a folder, keelView scans it, done. For any other NAS, type in a shared folder (SMB). keelView only reads; nothing
+Set up by scanning a code: the page of [keelNAS](https://github.com/keelos-dev/keelNAS) shows a code, keelView
+scans it, and you accept the iPad on that page. For any other NAS, type in a shared folder (SMB). keelView only reads; nothing
 on the NAS is changed, and nothing leaves your network.
 
 It has two layers:
@@ -22,10 +22,10 @@ The screen stays on while keelView is in front.
 
 ## Setting up
 
-**keelNAS**: on the keelNAS page choose "Pair keelView" for the folder to show, and scan the code with keelView
-(Settings, "Scan a code from keelNAS"). The code works once and for a few minutes; the iPad gets its own token for
-that one folder, which the keelNAS page can take away again. How the two talk is in
-[docs/protocol.md](docs/protocol.md).
+**keelNAS**: scan the keelView code on the keelNAS page (Settings, "Scan a code from keelNAS"). The code only says
+where the NAS is; the iPad then asks to be let in and shows a number, and on the keelNAS page you accept the device
+with that number and choose the folder it may show. The iPad gets its own token for that one folder, which the
+keelNAS page can take away again. How the two talk is in [docs/protocol.md](docs/protocol.md).
 
 **Another NAS** (SMB), in Settings:
 

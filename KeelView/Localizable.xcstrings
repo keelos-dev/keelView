@@ -353,18 +353,24 @@
         }
       }
     },
-    "On the keelNAS page, open the share and choose “Pair keelView”, then point the camera at the code.": {
+    "Now accept “%@” on the page of %@, and choose the folder it may show.": {
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Now accept “%1$@” on the page of %2$@, and choose the folder it may show."
+          }
+        },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "keelNAS のページで見せたいフォルダの「keelView をペアリング」を選び、カメラをコードに向けてください。"
+            "value": "%2$@ のページで「%1$@」を許可し、見せるフォルダを選んでください。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在 keelNAS 页面里对着要放的目录选「配对 keelView」，然后把相机对准二维码。"
+            "value": "现在到 %2$@ 的页面上同意「%1$@」，并选好让它看的目录。"
           }
         }
       }
@@ -433,6 +439,22 @@
         }
       }
     },
+    "Point the camera at the keelView code on the keelNAS page.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "keelNAS のページにある keelView のコードにカメラを向けてください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "把相机对准 keelNAS 页面上的 keelView 二维码。"
+          }
+        }
+      }
+    },
     "Random order": {
       "localizations": {
         "ja": {
@@ -476,7 +498,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "扫 keelNAS 的配对码"
+            "value": "扫 keelNAS 的二维码"
           }
         }
       }
@@ -492,7 +514,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "扫一下 keelNAS 页面上的配对码，或者手动填照片在哪。"
+            "value": "扫一下 keelNAS 页面上的二维码，或者手动填照片在哪。"
           }
         }
       }
@@ -625,6 +647,22 @@
         }
       }
     },
+    "The NAS did not accept this device. Scan the code again to ask once more.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NAS がこのデバイスを許可しませんでした。もう一度コードを読み取ってください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NAS 没有同意这台设备。要再试，请重新扫码。"
+          }
+        }
+      }
+    },
     "The NAS gave an answer keelView does not understand.": {
       "localizations": {
         "ja": {
@@ -657,66 +695,50 @@
         }
       }
     },
-    "The keelNAS page shows a pairing code for a share or a folder: scan it and everything below is filled in.": {
+    "The keelNAS page shows a keelView code: scan it, accept this device on that page, and everything below is filled in.": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "keelNAS のページで共有またはフォルダのペアリングコードを表示できます。読み取るだけで設定が終わります。"
+            "value": "keelNAS のページに keelView のコードがあります。読み取って、そのページでこのデバイスを許可すれば設定が終わります。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "keelNAS 页面可以给一个共享或目录出配对码：扫一下就配好了，不用填任何东西。"
+            "value": "keelNAS 页面上有 keelView 的二维码：扫一下，再到页面上同意这台设备，就配好了，不用填任何东西。"
           }
         }
       }
     },
-    "The pairing code is incomplete. Make a new one on the NAS's page.": {
+    "The page shows the same number:": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ペアリングコードが不完全です。NAS のページで作り直してください。"
+            "value": "ページにも同じ番号が表示されます："
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "配对码不完整，请在 NAS 页面上重新出一个。"
+            "value": "页面上显示的是同一个数字："
           }
         }
       }
     },
-    "The pairing code is too old. Make a new one on the NAS's page.": {
+    "The pairing code is incomplete.": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ペアリングコードの期限が切れています。NAS のページで作り直してください。"
+            "value": "ペアリングコードが不完全です。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "配对码过期了，请在 NAS 页面上重新出一个。"
-          }
-        }
-      }
-    },
-    "The pairing code was already used or is too old. Make a new one on the NAS's page.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "このペアリングコードは使用済みか期限切れです。NAS のページで作り直してください。"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "这个配对码已经用过或过期了，请在 NAS 页面上重新出一个。"
+            "value": "配对码不完整。"
           }
         }
       }
@@ -753,18 +775,34 @@
         }
       }
     },
-    "This device was removed on the NAS. Scan a new pairing code.": {
+    "This device has not been accepted on the NAS yet.": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このデバイスは NAS で削除されました。新しいペアリングコードを読み取ってください。"
+            "value": "このデバイスはまだ NAS で許可されていません。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "这台设备在 NAS 上被移除了，请重新扫配对码。"
+            "value": "NAS 还没有同意这台设备。"
+          }
+        }
+      }
+    },
+    "This device was removed on the NAS. Scan the code on its page to ask again.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このデバイスは NAS で削除されました。もう一度使うには、NAS のページのコードを読み取ってください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这台设备在 NAS 上被移除了。要再用，请重新扫 NAS 页面上的码。"
           }
         }
       }
@@ -835,6 +873,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "要让这台设备不能再看照片，请在 keelNAS 页面上把它移除。"
+          }
+        }
+      }
+    },
+    "Too many devices are waiting to be accepted on the NAS. Try again in a few minutes.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NAS で許可待ちのデバイスが多すぎます。数分後にもう一度お試しください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NAS 上等着同意的设备太多了，过几分钟再试。"
           }
         }
       }
