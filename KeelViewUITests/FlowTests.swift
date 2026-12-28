@@ -1,0 +1,92 @@
+import XCTest
+
+/// Needs tools/testserver.sh running: an SMB server on 127.0.0.1:4450 with numbered test photos.
+@MainActor
+final class FlowTests: XCTestCase {
+    private var app: XCUIApplication!
+
+    override func setUp() async throws {
+        continueAfterFailure = false
+        app = XCUIApplication()
+        app.launchEnvironment = [
+            "KV_HOST": "127.0.0.1:4450", "KV_SHARE": "photos", "KV_FOLDER": "album",
+            "KV_USER": "test", "KV_PASS": "test123", "KV_SLIDE": "3", "KV_IDLE": "8",
+        ]
+    }
+
+    private var slideshow: XCUIElement { app.otherElements["slideshow"] }
+
+    /// The name of the photo on screen once exactly one is shown (not in the middle of a change).
+    private func shown(in root: XCUIElement, timeout: TimeInterval = 10) -> String {
+        let end = Date().addingTimeInterval(timeout)
+        while Date() < end {
+            let photos = root.descendants(matching: .any).matching(identifier: "photo")
+            if photos.count == 1 { return photos.firstMatch.label }
+            usleep(200_000)
+        }
+        XCTFail("no single photo on screen")
+        return ""
+    }
+
+    private func waitForChange(from name: String, in root: XCUIElement, timeout: TimeInterval = 12) -> String {
+        let end = Date().addingTimeInterval(timeout)
+        while Date() < end {
+            let now = shown(in: root)
+            if now != name { return now }
+            usleep(200_000)
+        }
+        XCTFail("the photo did not change from \(name)")
+        return name
+    }
+
+    func testBrowseThenSlideshowKeepsHistoryAndBrowser() {
+        app.launch()
+
+        // Browse: folder 2026 › 01, open the first photo, page to the second, close.
+        app.staticTexts["2026"].firstMatch.tap()
+        app.staticTexts["01"].firstMatch.tap()
+        let thumbs = app.descendants(matching: .any).matching(identifier: "thumb")
+        XCTAssertTrue(thumbs.firstMatch.waitForExistence(timeout: 10))
+        XCTAssertEqual(thumbs.count, 8)
+        let first = thumbs.element(boundBy: 0).label
+        let second = thumbs.element(boundBy: 1).label
+        thumbs.element(boundBy: 0).tap()
+        XCTAssertEqual(shown(in: app), first)
+        app.swipeLeft()
+        XCTAssertEqual(shown(in: app), second)
+        app.swipeRight()
+        XCTAssertEqual(shown(in: app), first)
+        app.buttons["close"].tap()
+        XCTAssertTrue(thumbs.firstMatch.waitForExistence(timeout: 5))
+
+        // Nothing touched for a while: the slideshow comes up by itself.
+        XCTAssertTrue(slideshow.waitForExistence(timeout: 20))
+        let a = shown(in: slideshow)
+        let b = waitForChange(from: a, in: slideshow)
+
+        // Swiping back shows what was shown before; ahead again is the same photo as before.
+        slideshow.swipeRight()
+        XCTAssertEqual(shown(in: slideshow), a)
+        slideshow.swipeLeft()
+        XCTAssertEqual(shown(in: slideshow), b)
+        slideshow.swipeLeft()
+        let c = shown(in: slideshow)
+        XCTAssertNotEqual(c, b)
+        // It goes on by itself from where the swipe left it.
+        let d = waitForChange(from: c, in: slideshow)
+        slideshow.swipeRight()
+        XCTAssertEqual(shown(in: slideshow), c)
+        slideshow.swipeLeft()
+        XCTAssertEqual(shown(in: slideshow), d)
+
+        // A tap leaves; the browser is where it was.
+        slideshow.tap()
+        XCTAssertTrue(slideshow.waitForNonExistence(timeout: 5))
+        XCTAssertEqual(thumbs.count, 8)
+        XCTAssertTrue(app.navigationBars["01"].exists)
+
+        // And it comes back after another quiet while, continuing after the last photo.
+        XCTAssertTrue(slideshow.waitForExistence(timeout: 20))
+        XCTAssertEqual(shown(in: slideshow), d)
+    }
+}

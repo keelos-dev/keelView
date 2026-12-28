@@ -1,0 +1,140 @@
+import SwiftUI
+
+struct SettingsView: View {
+    @Environment(AppModel.self) private var app
+    @Environment(\.dismiss) private var dismiss
+    @State private var draft = Connection()
+    @State private var test: TestState = .none
+
+    private enum TestState: Equatable {
+        case none, running
+        case ok(folders: Int, photos: Int)
+        case failed(String)
+    }
+
+    var body: some View {
+        @Bindable var settings = app.settings
+        NavigationStack {
+            Form {
+                Section {
+                    LabeledContent("Server") {
+                        TextField("nas.local or 192.168.1.10", text: $draft.host)
+                            .textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
+                    }
+                    LabeledContent("Share") {
+                        TextField("photos", text: $draft.share)
+                            .textInputAutocapitalization(.never).autocorrectionDisabled()
+                    }
+                    LabeledContent("Folder") {
+                        TextField("Whole share", text: $draft.folder)
+                            .textInputAutocapitalization(.never).autocorrectionDisabled()
+                    }
+                    LabeledContent("User") {
+                        TextField("Guest", text: $draft.user)
+                            .textInputAutocapitalization(.never).autocorrectionDisabled()
+                    }
+                    LabeledContent("Password") {
+                        SecureField("", text: $draft.password)
+                    }
+                    Button {
+                        runTest()
+                    } label: {
+                        HStack {
+                            Text("Check the connection")
+                            Spacer()
+                            switch test {
+                            case .none: EmptyView()
+                            case .running: ProgressView()
+                            case .ok: Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
+                            case .failed: Image(systemName: "xmark.circle.fill").foregroundStyle(.red)
+                            }
+                        }
+                    }
+                    .disabled(!draft.isComplete || test == .running)
+                } header: {
+                    Text("Where the photos are")
+                } footer: {
+                    switch test {
+                    case .ok(let folders, let photos):
+                        Text("Connected. The folder holds \(folders) folders and \(photos) photos at its top.")
+                    case .failed(let message):
+                        Text(message).foregroundStyle(.red)
+                    default:
+                        Text("A shared folder of keelNAS or of any other NAS (SMB). keelView only reads.")
+                    }
+                }
+                .multilineTextAlignment(.trailing)
+
+                Section("Slideshow") {
+                    Picker("Start after", selection: $settings.idleSeconds) {
+                        ForEach(AppSettings.idleChoices, id: \.self) { Text(AppSettings.label(seconds: $0)).tag($0) }
+                    }
+                    Picker("Each photo stays", selection: $settings.slideSeconds) {
+                        ForEach(AppSettings.slideChoices, id: \.self) { Text(AppSettings.label(seconds: $0)).tag($0) }
+                    }
+                    Toggle("Random order", isOn: $settings.shuffle)
+                    Toggle("Show date and folder", isOn: $settings.showCaption)
+                }
+
+                Section {
+                    LabeledContent("Photos") {
+                        switch app.library.scan {
+                        case .running(let found): Text("Looking… \(found)")
+                        default: Text("\(app.library.all.count)")
+                        }
+                    }
+                    if case .failed(let message) = app.library.scan {
+                        Text(message).font(.footnote).foregroundStyle(.red)
+                    }
+                    Button("Look for new photos now") { app.library.rescan() }
+                        .disabled(app.library.scan == .running(found: 0) || !app.library.connection.isComplete)
+                    Button("Clear the saved thumbnails", role: .destructive) { ImageStore.clearThumbs() }
+                } header: {
+                    Text("Library")
+                } footer: {
+                    Text("keelView looks for new photos when it starts and every few hours.")
+                }
+
+                Section {
+                    LabeledContent("Version", value: Self.version)
+                    Link("Source code", destination: URL(string: "https://github.com/keelos-dev/keelView")!)
+                }
+            }
+            .navigationTitle("Settings")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                }
+            }
+        }
+        .onAppear { draft = app.settings.connection }
+        .onDisappear {
+            draft.host = draft.host.trimmingCharacters(in: .whitespaces)
+            draft.share = draft.share.trimmingCharacters(in: CharacterSet(charactersIn: "/\\ "))
+            draft.user = draft.user.trimmingCharacters(in: .whitespaces)
+            if draft != app.settings.connection { app.settings.connection = draft }
+            app.apply()
+        }
+    }
+
+    private func runTest() {
+        test = .running
+        let conn = draft
+        Task {
+            let session = SMBSession(conn)
+            do {
+                let listing = try await session.list(conn.root)
+                test = .ok(folders: listing.dirs.count, photos: listing.photos.count)
+            } catch {
+                test = .failed(error.localizedDescription)
+            }
+            await session.close()
+        }
+    }
+
+    private static var version: String {
+        let info = Bundle.main.infoDictionary
+        return "\(info?["CFBundleShortVersionString"] as? String ?? "") (\(info?["CFBundleVersion"] as? String ?? ""))"
+    }
+}

@@ -1,0 +1,6 @@
+KeelView.xcodeproj/
+build/
+DerivedData/
+.DS_Store
+xcuserdata/
+.build/
