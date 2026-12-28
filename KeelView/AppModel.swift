@@ -63,6 +63,9 @@ final class AppModel {
         lastTouch = Date()
     }
 
+    /// Seconds since a finger last touched or moved on the screen.
+    var sinceTouch: TimeInterval { Date().timeIntervalSince(lastTouch) }
+
     func setActive(_ on: Bool) {
         active = on
         UIApplication.shared.isIdleTimerDisabled = on  // a photo frame stays lit

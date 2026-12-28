@@ -44,12 +44,13 @@ struct SlideshowView: View {
         defer { coming.cancel() }
         do {
             try await Task.sleep(for: .seconds(app.settings.slideSeconds))
+            try await handsOff()
             var misses = 0
             while true {
                 let next = playlist.index + 1
                 guard playlist.items.indices.contains(next) else { return }
                 if await store.screen(playlist.items[next]) != nil {
-                    try Task.checkCancellation()
+                    try await handsOff()
                     withAnimation(.easeInOut(duration: 1.2)) { playlist.index = next }
                     return
                 }
@@ -64,6 +65,19 @@ struct SlideshowView: View {
                 }
             }
         } catch {}
+    }
+}
+
+extension SlideshowView {
+    /// Waits until nobody has touched the screen for as long as a photo stays: while someone swipes through
+    /// the photos by hand, the slideshow does not turn pages under their finger.
+    private func handsOff() async throws {
+        while true {
+            try Task.checkCancellation()
+            let wait = Double(app.settings.slideSeconds) - app.sinceTouch
+            if wait <= 0 { return }
+            try await Task.sleep(for: .seconds(wait))
+        }
     }
 }
 
