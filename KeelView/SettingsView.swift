@@ -101,6 +101,16 @@ struct SettingsView: View {
                 }
 
                 Section {
+                    Toggle("Rest at night", isOn: $settings.nightRest)
+                    if settings.nightRest {
+                        DatePicker("From", selection: Self.time($settings.nightFrom), displayedComponents: .hourAndMinute)
+                        DatePicker("Until", selection: Self.time($settings.nightTo), displayedComponents: .hourAndMinute)
+                    }
+                } footer: {
+                    Text("At night the screen goes black and dim instead of showing photos. A tap brings keelView back.")
+                }
+
+                Section {
                     LabeledContent("Photos") {
                         switch app.library.scan {
                         case .running(let found): Text("Looking… \(found)")
@@ -160,6 +170,16 @@ struct SettingsView: View {
                 test = .failed(error.localizedDescription)
             }
             await session.close()
+        }
+    }
+
+    /// Minutes after midnight as a time of day for the picker.
+    private static func time(_ minutes: Binding<Int>) -> Binding<Date> {
+        Binding {
+            Calendar.current.date(bySettingHour: minutes.wrappedValue / 60, minute: minutes.wrappedValue % 60, second: 0, of: Date()) ?? Date()
+        } set: { date in
+            let parts = Calendar.current.dateComponents([.hour, .minute], from: date)
+            minutes.wrappedValue = (parts.hour ?? 0) * 60 + (parts.minute ?? 0)
         }
     }
 

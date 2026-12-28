@@ -33,6 +33,22 @@
         }
       }
     },
+    "At night the screen goes black and dim instead of showing photos. A tap brings keelView back.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "夜は写真を表示せず、画面を黒く暗くします。タップすると keelView に戻ります。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "到了晚上屏幕变黑并调到最暗，不放照片。点一下屏幕可以回到 keelView。"
+          }
+        }
+      }
+    },
     "Cancel": {
       "localizations": {
         "ja": {
@@ -221,6 +237,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "不再用这台 NAS"
+          }
+        }
+      }
+    },
+    "From": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開始"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从"
           }
         }
       }
@@ -467,6 +499,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "随机顺序"
+          }
+        }
+      }
+    },
+    "Rest at night": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "夜は休む"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "晚上不播放"
           }
         }
       }
@@ -937,6 +985,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "手动填写"
+          }
+        }
+      }
+    },
+    "Until": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "終了"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "到"
           }
         }
       }

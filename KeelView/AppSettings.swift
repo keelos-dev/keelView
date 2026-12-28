@@ -13,6 +13,22 @@ final class AppSettings {
     var shuffle: Bool { didSet { if persist { defaults.set(shuffle, forKey: "shuffle") } } }
     var showCaption: Bool { didSet { if persist { defaults.set(showCaption, forKey: "showCaption") } } }
 
+    /// At night the screen goes black instead of showing photos.
+    var nightRest: Bool { didSet { if persist { defaults.set(nightRest, forKey: "nightRest") } } }
+    /// Minutes after midnight; the night may run past midnight (from 23:00 to 7:00).
+    var nightFrom: Int { didSet { if persist { defaults.set(nightFrom, forKey: "nightFrom") } } }
+    var nightTo: Int { didSet { if persist { defaults.set(nightTo, forKey: "nightTo") } } }
+    @ObservationIgnored private var nightForced: Bool?
+
+    /// Whether `date` falls into the night's rest.
+    func isNight(_ date: Date = Date()) -> Bool {
+        if let nightForced { return nightForced }
+        guard nightRest, nightFrom != nightTo else { return false }
+        let parts = Calendar.current.dateComponents([.hour, .minute], from: date)
+        let now = (parts.hour ?? 0) * 60 + (parts.minute ?? 0)
+        return nightFrom < nightTo ? (nightFrom..<nightTo).contains(now) : (now >= nightFrom || now < nightTo)
+    }
+
     @ObservationIgnored private let defaults = UserDefaults.standard
     /// Off while init fills the values in (the debug overrides are not to be saved).
     @ObservationIgnored private var persist = false
@@ -22,7 +38,8 @@ final class AppSettings {
 
     init() {
         let d = UserDefaults.standard
-        d.register(defaults: ["idleSeconds": 60, "slideSeconds": 10, "shuffle": true, "showCaption": true])
+        d.register(defaults: ["idleSeconds": 60, "slideSeconds": 10, "shuffle": true, "showCaption": true,
+                              "nightRest": true, "nightFrom": 23 * 60, "nightTo": 7 * 60])
         var c = Connection()
         c.host = d.string(forKey: "host") ?? ""
         c.share = d.string(forKey: "share") ?? ""
@@ -39,6 +56,9 @@ final class AppSettings {
         slideSeconds = max(2, d.integer(forKey: "slideSeconds"))
         shuffle = d.bool(forKey: "shuffle")
         showCaption = d.bool(forKey: "showCaption")
+        nightRest = d.bool(forKey: "nightRest")
+        nightFrom = d.integer(forKey: "nightFrom")
+        nightTo = d.integer(forKey: "nightTo")
         connection = c
 
         #if DEBUG
@@ -52,6 +72,8 @@ final class AppSettings {
         if let v = env["KV_IDLE"].flatMap(Int.init) { idleSeconds = v }
         if let v = env["KV_SLIDE"].flatMap(Int.init) { slideSeconds = v }
         if let v = env["KV_SHUFFLE"] { shuffle = v == "1" }
+        // KV_NIGHT=on|off: it is night (or day) whatever the clock says.
+        if let v = env["KV_NIGHT"] { nightForced = v == "on" }
         #endif
         persist = true
     }

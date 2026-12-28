@@ -11,6 +11,7 @@ final class FlowTests: XCTestCase {
         app.launchEnvironment = [
             "KV_HOST": "127.0.0.1:4450", "KV_SHARE": "photos", "KV_FOLDER": "album",
             "KV_USER": "test", "KV_PASS": "test123", "KV_SLIDE": "3", "KV_IDLE": "8",
+            "KV_NIGHT": "off",
         ]
     }
 
@@ -48,12 +49,26 @@ final class FlowTests: XCTestCase {
     /// answer): the app asks, shows the number to compare while it waits, and goes on once the NAS accepts it.
     func testFlowPairedWithCode() throws {
         let code = try XCTUnwrap(ProcessInfo.processInfo.environment["KV_PAIRCODE"], "run tools/test.sh")
-        app.launchEnvironment = ["KV_PAIRCODE": code, "KV_SLIDE": "3", "KV_IDLE": "8"]
+        app.launchEnvironment = ["KV_PAIRCODE": code, "KV_SLIDE": "3", "KV_IDLE": "8", "KV_NIGHT": "off"]
         app.launch()
         let check = app.staticTexts["check"]
         XCTAssertTrue(check.waitForExistence(timeout: 15))
         XCTAssertEqual(check.label.count, 4)
         flow()
+    }
+
+    /// At night no photos: the screen goes black after the quiet while, and a tap brings the browser back.
+    func testRestsAtNight() {
+        app.launchEnvironment["KV_NIGHT"] = "on"
+        app.launch()
+        XCTAssertTrue(app.staticTexts["2026"].firstMatch.waitForExistence(timeout: 30))
+        let resting = app.descendants(matching: .any).matching(identifier: "resting").firstMatch
+        XCTAssertTrue(resting.waitForExistence(timeout: 20))
+        sleep(5)
+        XCTAssertEqual(slideshow.descendants(matching: .any).matching(identifier: "photo").count, 0)
+        resting.tap()
+        XCTAssertTrue(slideshow.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["2026"].firstMatch.exists)
     }
 
     private func flow() {

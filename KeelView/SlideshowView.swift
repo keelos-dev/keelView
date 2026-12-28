@@ -8,7 +8,14 @@ struct SlideshowView: View {
         let playlist = app.library.playlist
         ZStack(alignment: .bottomLeading) {
             Color.black.ignoresSafeArea()
-            if playlist.items.isEmpty {
+            if app.resting {
+                Color.black.ignoresSafeArea()
+                    .contentShape(Rectangle())
+                    .onTapGesture { app.stopSlideshow() }
+                    .accessibilityElement()
+                    .accessibilityIdentifier("resting")
+                    .transition(.opacity)
+            } else if playlist.items.isEmpty {
                 Text("No photos").foregroundStyle(.white.opacity(0.6))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .contentShape(Rectangle())
@@ -30,10 +37,12 @@ struct SlideshowView: View {
         .statusBarHidden()
         .persistentSystemOverlays(.hidden)
         // Starts again whenever the photo changes, so a swipe gives the new photo its full time.
-        .task(id: playlist.index) { await advance() }
+        .task(id: [playlist.index, app.resting ? 1 : 0]) { await advance() }
+        .animation(.easeInOut(duration: 1.5), value: app.resting)
     }
 
     private func advance() async {
+        guard !app.resting else { return }
         let playlist = app.library.playlist
         playlist.extend()
         guard let store = app.library.images else { return }

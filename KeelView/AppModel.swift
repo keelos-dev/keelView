@@ -20,6 +20,9 @@ final class AppModel {
     var settingsOpen = false
     var pairOpen = false
     private(set) var slideshowOn = false
+    /// Night: the slideshow layer is black and the screen as dark as it goes.
+    private(set) var resting = false
+    @ObservationIgnored private var brightnessBefore: CGFloat?
 
     @ObservationIgnored private var lastTouch = Date()
     @ObservationIgnored private var active = true
@@ -68,6 +71,7 @@ final class AppModel {
 
     func setActive(_ on: Bool) {
         active = on
+        if !on { dim(false) } else if resting { dim(true) }
         UIApplication.shared.isIdleTimerDisabled = on  // a photo frame stays lit
         if on { touched() }
     }
@@ -79,6 +83,8 @@ final class AppModel {
             lastRescan = Date()
             library.rescan()
         }
+        let night = settings.isNight()
+        if slideshowOn, night != resting { setResting(night) }
         let idle = settings.idleSeconds
         guard idle > 0, !slideshowOn, !settingsOpen, !pairOpen, !library.playlist.items.isEmpty,
               Date().timeIntervalSince(lastTouch) >= Double(idle)
@@ -94,6 +100,7 @@ final class AppModel {
         else { return }
         scene.windows.forEach { $0.endEditing(true) }
         slideshowOn = true
+        resting = settings.isNight()
         let window = UIWindow(windowScene: scene)
         window.windowLevel = .normal + 1
         window.backgroundColor = .black
@@ -105,11 +112,31 @@ final class AppModel {
         window.makeKeyAndVisible()
         slideshowWindow = window
         UIView.animate(withDuration: 0.8) { window.alpha = 1 }
+        if resting { dim(true) }
+    }
+
+    private func setResting(_ on: Bool) {
+        resting = on
+        dim(on)
+    }
+
+    /// An app cannot switch the screen off: black and the lowest brightness is as dark as it gets.
+    private func dim(_ on: Bool) {
+        guard let screen = slideshowWindow?.windowScene?.screen else { return }
+        if on {
+            if brightnessBefore == nil { brightnessBefore = screen.brightness }
+            screen.brightness = 0
+        } else if let before = brightnessBefore {
+            screen.brightness = before
+            brightnessBefore = nil
+        }
     }
 
     func stopSlideshow() {
         guard slideshowOn, let window = slideshowWindow else { return }
+        dim(false)
         slideshowOn = false
+        resting = false
         slideshowWindow = nil
         touched()
         UIView.animate(withDuration: 0.35) {
