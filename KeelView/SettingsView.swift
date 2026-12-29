@@ -93,8 +93,20 @@ struct SettingsView: View {
                     Picker("Start after", selection: $settings.idleSeconds) {
                         ForEach(AppSettings.idleChoices, id: \.self) { Text(AppSettings.label(seconds: $0)).tag($0) }
                     }
-                    Picker("Each photo stays", selection: $settings.slideSeconds) {
-                        ForEach(AppSettings.slideChoices, id: \.self) { Text(AppSettings.label(seconds: $0)).tag($0) }
+                    Picker("Photos", selection: $settings.strip) {
+                        Text("Drift across, filling the screen").tag(true)
+                        Text("One at a time, whole").tag(false)
+                    }
+                    if settings.strip {
+                        Picker("Speed", selection: $settings.stripSpeed) {
+                            Text("Slow").tag(15)
+                            Text("Medium").tag(30)
+                            Text("Fast").tag(60)
+                        }
+                    } else {
+                        Picker("Each photo stays", selection: $settings.slideSeconds) {
+                            ForEach(AppSettings.slideChoices, id: \.self) { Text(AppSettings.label(seconds: $0)).tag($0) }
+                        }
                     }
                     Toggle("Random order", isOn: $settings.shuffle)
                     Toggle("Show date and folder", isOn: $settings.showCaption)

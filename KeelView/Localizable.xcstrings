@@ -177,6 +177,22 @@
         }
       }
     },
+    "Drift across, filling the screen": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画面いっぱいにゆっくり流す"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "铺满屏幕，缓慢横移"
+          }
+        }
+      }
+    },
     "Each photo stays": {
       "localizations": {
         "ja": {
@@ -189,6 +205,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "每张照片停留"
+          }
+        }
+      }
+    },
+    "Fast": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "速い"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "快"
           }
         }
       }
@@ -321,6 +353,22 @@
         }
       }
     },
+    "Medium": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ふつう"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中"
+          }
+        }
+      }
+    },
     "Never": {
       "localizations": {
         "ja": {
@@ -403,6 +451,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "现在到 %2$@ 的页面上同意「%1$@」，并选好让它看的目录。"
+          }
+        }
+      }
+    },
+    "One at a time, whole": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 枚ずつ全体を表示"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一张一张，显示整张"
           }
         }
       }
@@ -647,6 +711,22 @@
         }
       }
     },
+    "Slow": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ゆっくり"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "慢"
+          }
+        }
+      }
+    },
     "Source code": {
       "localizations": {
         "ja": {
@@ -659,6 +739,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "源代码"
+          }
+        }
+      }
+    },
+    "Speed": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "速さ"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "速度"
           }
         }
       }

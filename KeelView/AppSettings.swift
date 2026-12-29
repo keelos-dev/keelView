@@ -13,6 +13,12 @@ final class AppSettings {
     var shuffle: Bool { didSet { if persist { defaults.set(shuffle, forKey: "shuffle") } } }
     var showCaption: Bool { didSet { if persist { defaults.set(showCaption, forKey: "showCaption") } } }
 
+    /// The slideshow as a moving strip that fills the screen, or one fitted photo at a time.
+    var strip: Bool { didSet { if persist { defaults.set(strip, forKey: "strip") } } }
+    /// Points per second the strip moves.
+    var stripSpeed: Int { didSet { if persist { defaults.set(stripSpeed, forKey: "stripSpeed") } } }
+    static let stripSpeeds = [15, 30, 60]
+
     /// At night the screen goes black instead of showing photos.
     var nightRest: Bool { didSet { if persist { defaults.set(nightRest, forKey: "nightRest") } } }
     /// Minutes after midnight; the night may run past midnight (from 23:00 to 7:00).
@@ -38,7 +44,7 @@ final class AppSettings {
 
     init() {
         let d = UserDefaults.standard
-        d.register(defaults: ["idleSeconds": 60, "slideSeconds": 10, "shuffle": true, "showCaption": true,
+        d.register(defaults: ["idleSeconds": 60, "slideSeconds": 10, "shuffle": true, "showCaption": true, "strip": true, "stripSpeed": 30,
                               "nightRest": true, "nightFrom": 23 * 60, "nightTo": 7 * 60])
         var c = Connection()
         c.host = d.string(forKey: "host") ?? ""
@@ -56,6 +62,8 @@ final class AppSettings {
         slideSeconds = max(2, d.integer(forKey: "slideSeconds"))
         shuffle = d.bool(forKey: "shuffle")
         showCaption = d.bool(forKey: "showCaption")
+        strip = d.bool(forKey: "strip")
+        stripSpeed = max(5, d.integer(forKey: "stripSpeed"))
         nightRest = d.bool(forKey: "nightRest")
         nightFrom = d.integer(forKey: "nightFrom")
         nightTo = d.integer(forKey: "nightTo")
@@ -72,6 +80,9 @@ final class AppSettings {
         if let v = env["KV_IDLE"].flatMap(Int.init) { idleSeconds = v }
         if let v = env["KV_SLIDE"].flatMap(Int.init) { slideSeconds = v }
         if let v = env["KV_SHUFFLE"] { shuffle = v == "1" }
+        // KV_STYLE=strip|pages
+        if let v = env["KV_STYLE"] { strip = v == "strip" }
+        if let v = env["KV_SPEED"].flatMap(Int.init) { stripSpeed = v }
         // KV_NIGHT=on|off: it is night (or day) whatever the clock says.
         if let v = env["KV_NIGHT"] { nightForced = v == "on" }
         #endif

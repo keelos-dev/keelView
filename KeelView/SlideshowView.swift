@@ -20,6 +20,8 @@ struct SlideshowView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .contentShape(Rectangle())
                     .onTapGesture { app.stopSlideshow() }
+            } else if app.settings.strip {
+                StripView().ignoresSafeArea()
             } else {
                 PhotoPager(photos: playlist.items, index: Bindable(playlist).index) { app.stopSlideshow() }
                     .ignoresSafeArea()
@@ -42,7 +44,7 @@ struct SlideshowView: View {
     }
 
     private func advance() async {
-        guard !app.resting else { return }
+        guard !app.resting, !app.settings.strip else { return }
         let playlist = app.library.playlist
         playlist.extend()
         guard let store = app.library.images else { return }
@@ -90,7 +92,7 @@ extension SlideshowView {
     }
 }
 
-private struct Caption: View {
+struct Caption: View {
     let photo: Photo
     let root: String
 

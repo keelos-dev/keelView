@@ -11,7 +11,7 @@ final class FlowTests: XCTestCase {
         app.launchEnvironment = [
             "KV_HOST": "127.0.0.1:4450", "KV_SHARE": "photos", "KV_FOLDER": "album",
             "KV_USER": "test", "KV_PASS": "test123", "KV_SLIDE": "3", "KV_IDLE": "8",
-            "KV_NIGHT": "off",
+            "KV_NIGHT": "off", "KV_STYLE": "pages",
         ]
     }
 
@@ -49,12 +49,36 @@ final class FlowTests: XCTestCase {
     /// answer): the app asks, shows the number to compare while it waits, and goes on once the NAS accepts it.
     func testFlowPairedWithCode() throws {
         let code = try XCTUnwrap(ProcessInfo.processInfo.environment["KV_PAIRCODE"], "run tools/test.sh")
-        app.launchEnvironment = ["KV_PAIRCODE": code, "KV_SLIDE": "3", "KV_IDLE": "8", "KV_NIGHT": "off"]
+        app.launchEnvironment = ["KV_PAIRCODE": code, "KV_SLIDE": "3", "KV_IDLE": "8", "KV_NIGHT": "off", "KV_STYLE": "pages"]
         app.launch()
         let check = app.staticTexts["check"]
         XCTAssertTrue(check.waitForExistence(timeout: 15))
         XCTAssertEqual(check.label.count, 4)
         flow()
+    }
+
+    /// The moving strip: photos come up after the quiet while, the strip moves on to other photos by itself,
+    /// a drag moves it, and a tap brings the browser back.
+    func testStrip() {
+        app.launchEnvironment["KV_STYLE"] = "strip"
+        app.launchEnvironment["KV_SPEED"] = "400"
+        app.launch()
+        XCTAssertTrue(app.staticTexts["2026"].firstMatch.waitForExistence(timeout: 30))
+        XCTAssertTrue(slideshow.waitForExistence(timeout: 20))
+        let photos = slideshow.descendants(matching: .any).matching(identifier: "photo")
+        XCTAssertTrue(photos.firstMatch.waitForExistence(timeout: 15))
+        func names() -> Set<String> { Set(photos.allElementsBoundByIndex.map(\.label)) }
+        let before = names()
+        XCTAssertFalse(before.isEmpty)
+        sleep(12)
+        let later = names()
+        XCTAssertFalse(later.isEmpty)
+        XCTAssertNotEqual(before, later)
+        slideshow.swipeLeft()
+        XCTAssertFalse(names().isEmpty)
+        slideshow.tap()
+        XCTAssertTrue(slideshow.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["2026"].firstMatch.exists)
     }
 
     /// At night no photos: the screen goes black after the quiet while, and a tap brings the browser back.

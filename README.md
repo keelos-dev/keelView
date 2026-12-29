@@ -11,8 +11,10 @@ It has two layers:
 - **Browsing**: the folders and photos of the chosen folder. Tap a photo to see it full screen, swipe left and
   right for its neighbours.
 - **Slideshow**: after a while without a touch (one minute unless you choose otherwise) the slideshow comes up
-  over whatever you were looking at. Swipe right to see the photos that were just shown again, swipe left to go
-  ahead; it then carries on by itself. Tap to leave: the browser is exactly where you left it.
+  over whatever you were looking at. The photos stand side by side, each as tall as the screen, and drift slowly
+  from left to right, so there are no black bars; drag to look back or hurry ahead. (Or, in Settings, one whole
+  photo at a time with a cross-fade, where a swipe turns the page.) Tap to leave: the browser is exactly where
+  you left it.
 
 The slideshow's order is made ahead of time, over all photos below the folder (random, or by name). That is why
 swiping back shows the same photos again, and why every photo is shown once before any is shown twice. keelView
